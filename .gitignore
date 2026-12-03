@@ -1,3 +1,4 @@
 /termanim
 *.wasm
 *.test
+web/out/

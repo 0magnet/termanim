@@ -237,6 +237,10 @@ Scale every motion by `dt` and express its constant per second. `canvas` clamps
 `dt` to 0.1 s, so a stalled process resumes rather than teleporting everything
 across the screen in one step.
 
+## In a browser
+
+`web/` is the same animations running in a websh terminal compiled to WebAssembly. The page opens into a picker and `termanim fire` and the rest work at its prompt. `web/build.sh out` builds the page with TinyGo, and `web/build.sh itch out` also makes a zip for itch.io, which serves it from a nested path, so every path in it is relative and nothing is kept in the browser.
+
 ## Frame rate
 
 The default is 60, and it fits: measured on a 200x50 terminal these effects
