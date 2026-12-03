@@ -32,14 +32,28 @@
 
   // In an iframe keys reach the page only after it has focus, so the terminal
   // takes it on load, on any click and whenever the window is focused.
+  const terminalInput = () => document.querySelector(".xterm-helper-textarea");
   const focusTerminal = () => {
-    const t = document.querySelector(".xterm-helper-textarea");
+    const t = terminalInput();
     if (t) t.focus({ preventScroll: true });
   };
   window.addEventListener("load", () => { window.focus(); setTimeout(focusTerminal, 300); });
   window.addEventListener("focus", focusTerminal);
   document.addEventListener("pointerdown", () => setTimeout(focusTerminal, 0));
-  document.addEventListener("keydown", focusTerminal, true);
+  let lastKey = 0;
+  document.addEventListener("keydown", () => { lastKey = Date.now(); focusTerminal(); }, true);
+
+  // Focus has been seen to leave the terminal when a full-screen program ends
+  // and the next screen starts. A blur right after a key the terminal took was
+  // not the viewer going elsewhere, so the terminal asks for focus again once
+  // the screen has settled. A blur long after a key is left alone, so clicking
+  // the page around the game still works.
+  document.addEventListener("focusout", (e) => {
+    if (!e.target.classList || !e.target.classList.contains("xterm-helper-textarea")) return;
+    if (Date.now() - lastKey > 1500) return;
+    console.warn("terminal lost focus after a key; related target:", e.relatedTarget, "hasFocus:", document.hasFocus());
+    [0, 100, 400, 1000].forEach((ms) => setTimeout(focusTerminal, ms));
+  }, true);
 </script>
 </body>
 </html>
