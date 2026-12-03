@@ -1,0 +1,47 @@
+name: itch
+
+# The browser demo for itch.io, pushed with butler. Skipped without the
+# BUTLER_API_KEY secret.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: itch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  itch:
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - if: env.BUTLER_API_KEY != ''
+        uses: actions/checkout@v5
+      - if: env.BUTLER_API_KEY != ''
+        uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      # The 0magnet/tinygo toolchain, as the other demo builds use.
+      - name: install TinyGo
+        if: env.BUTLER_API_KEY != ''
+        run: |
+          curl -sSfL https://github.com/0magnet/tinygo/releases/download/toolchain/tinygo.linux-amd64.tar.gz | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/tinygo/bin" >> "$GITHUB_PATH"
+      - name: build the itch bundle
+        if: env.BUTLER_API_KEY != ''
+        run: scripts/itch.sh "$RUNNER_TEMP/itch"
+      - name: install butler
+        if: env.BUTLER_API_KEY != ''
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -o "$RUNNER_TEMP/butler.zip" -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+      - name: push to itch
+        if: env.BUTLER_API_KEY != ''
+        run: '"$RUNNER_TEMP/butler/butler" push "$RUNNER_TEMP/itch" magnetosphere/termanim:html --userversion "$(git rev-parse --short HEAD)"'
