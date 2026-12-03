@@ -141,7 +141,7 @@ var RootCmd = &cobra.Command{
 
 // play opens the screen and runs one animation until the user stops it.
 func play(a anim) error {
-	screen, err := tcell.NewScreen()
+	screen, err := screenOpener()
 	if err != nil {
 		return err
 	}
