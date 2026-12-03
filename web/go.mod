@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/termanim v0.0.1-0.20261203183848-3ec4198c2ed6
+	github.com/0magnet/termanim v0.0.1-0.20261203202204-333220f7aaab
 	github.com/0magnet/websh v0.0.1-0.20261203183722-1db904369cf6
 	github.com/gdamore/tcell/v3 v3.6.0
 	mvdan.cc/sh/v3 v3.15.0
