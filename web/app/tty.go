@@ -5,6 +5,7 @@ package app
 import (
 	"io"
 	"sync"
+	"sync/atomic"
 
 	"github.com/gdamore/tcell/v3/tty"
 
@@ -19,13 +20,33 @@ type shellTty struct {
 	out  io.Writer
 	sess *web.Session
 
+	// wake makes a Read waiting on in return with nothing, which is how a
+	// finished screen lets go of the keys the next one wants.
+	wake    func()
+	stopped atomic.Bool
+
 	mu     sync.Mutex
 	resize chan<- bool
 }
 
-func (t *shellTty) Start() error { return nil }
-func (t *shellTty) Stop() error  { return nil }
-func (t *shellTty) Drain() error { return nil }
+func (t *shellTty) Start() error {
+	t.stopped.Store(false)
+	return nil
+}
+
+func (t *shellTty) Stop() error { return t.release() }
+
+// Drain is asked to release a blocked reader, which tcell waits on before it
+// stops the terminal, so it has to be the one that wakes it.
+func (t *shellTty) Drain() error { return t.release() }
+
+func (t *shellTty) release() error {
+	t.stopped.Store(true)
+	if t.wake != nil {
+		t.wake()
+	}
+	return nil
+}
 func (t *shellTty) Close() error { return nil }
 
 func (t *shellTty) NotifyResize(ch chan<- bool) {
@@ -48,7 +69,21 @@ func (t *shellTty) tellResize() {
 	}
 }
 
-func (t *shellTty) Read(p []byte) (int, error)  { return t.in.Read(p) }
+// Read refuses once stopped. A read left waiting by a finished screen would
+// otherwise take the first key typed for the next one.
+func (t *shellTty) Read(p []byte) (int, error) {
+	for {
+		if t.stopped.Load() {
+			return 0, io.EOF
+		}
+		n, err := t.in.Read(p)
+		if n == 0 && err == nil {
+			continue
+		}
+		return n, err
+	}
+}
+
 func (t *shellTty) Write(p []byte) (int, error) { return t.out.Write(p) }
 
 func (t *shellTty) WindowSize() (tty.WindowSize, error) {

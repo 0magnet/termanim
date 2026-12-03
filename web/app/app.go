@@ -8,6 +8,7 @@ package app
 import (
 	"context"
 	"io"
+	"sync"
 
 	"github.com/gdamore/tcell/v3"
 	"github.com/gdamore/tcell/v3/color"
@@ -27,14 +28,14 @@ func Register() {
 				shell.Printf(hc.Stderr, "termanim: no terminal here\n")
 				return 1
 			}
-			open := screenOpener(sess, hc)
+			open := &opener{in: hc.Stdin, out: hc.Stdout, sess: sess, wake: sh.WakeStdin}
 			if sh.RawMode != nil {
 				sh.RawMode(true)
 				defer sh.RawMode(false)
 			}
 			if term := sess.Term; term != nil {
 				prev := term.OnResize
-				resized := open.tty
+				resized := open
 				term.OnResize = func(cols, rows int) {
 					if prev != nil {
 						prev(cols, rows)
@@ -57,24 +58,38 @@ func Register() {
 		})
 }
 
+// opener makes the screens an animation draws on, each on a terminal of its
+// own.
 type opener struct {
-	tty    *shellTty
-	screen func() (tcell.Screen, error)
+	in   io.Reader
+	out  io.Writer
+	sess *web.Session
+	wake func()
+
+	mu  sync.Mutex
+	cur *shellTty
 }
 
-func screenOpener(sess *web.Session, hc *interp.HandlerContext) opener {
-	t := &shellTty{in: hc.Stdin, out: hc.Stdout, sess: sess}
-	return opener{tty: t, screen: func() (tcell.Screen, error) {
-		// The terminal answers as xterm and draws 24-bit color.
-		s, err := tcell.NewTerminfoScreenFromTty(t, tcell.OptTerm("xterm-256color"), tcell.OptColors(1<<24))
-		if err != nil {
-			return nil, err
-		}
-		if err := s.Init(); err != nil {
-			return nil, err
-		}
-		return s, nil
-	}}
+// screen is a new screen, not initialized, as tcell.NewScreen's is not,
+// because the animations initialize and finish their own. A finished screen
+// leaves its terminal stopped, so a read it left waiting cannot take a key
+// meant for the next screen.
+func (o *opener) screen() (tcell.Screen, error) {
+	t := &shellTty{in: o.in, out: o.out, sess: o.sess, wake: o.wake}
+	o.mu.Lock()
+	o.cur = t
+	o.mu.Unlock()
+	// The terminal answers as xterm and draws 24-bit color.
+	return tcell.NewTerminfoScreenFromTty(t, tcell.OptTerm("xterm-256color"), tcell.OptColors(1<<24))
+}
+
+func (o *opener) tellResize() {
+	o.mu.Lock()
+	t := o.cur
+	o.mu.Unlock()
+	if t != nil {
+		t.tellResize()
+	}
 }
 
 // pick lets a name be chosen from the animations and plays it, until the
@@ -100,6 +115,9 @@ func pick(stderr io.Writer, open func() (tcell.Screen, error)) error {
 func choose(open func() (tcell.Screen, error), names []string, at *int) (string, error) {
 	s, err := open()
 	if err != nil {
+		return "", err
+	}
+	if err := s.Init(); err != nil {
 		return "", err
 	}
 	defer s.Fini()
