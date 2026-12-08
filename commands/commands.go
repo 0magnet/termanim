@@ -54,6 +54,7 @@ import (
 	"github.com/0magnet/termanim/sand"
 	"github.com/0magnet/termanim/snow"
 	"github.com/0magnet/termanim/starfield"
+	"github.com/0magnet/termanim/tetris"
 	"github.com/0magnet/termanim/tunnel"
 	"github.com/0magnet/termanim/wolfram"
 )
@@ -107,6 +108,7 @@ var anims = map[string]anim{
 	"sand":          {sand.Run, "falling sand heaping at its angle of repose"},
 	"snow":          {snow.Run, "snow that drifts and settles into banks"},
 	"starfield":     {starfield.Run, "stars streaming past the viewer"},
+	"tetris":        {tetris.Run, "falling blocks, played or watched; Esc quits"},
 	"tunnel":        {tunnel.Run, "flying down a textured tube"},
 }
 

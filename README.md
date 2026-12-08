@@ -1,6 +1,6 @@
 # termanim
 
-Thirty-six terminal animations in Go, on
+Thirty-six terminal animations and a game in Go, on
 [tcell](https://github.com/gdamore/tcell). They run in a terminal, and —
 because they never create or destroy the screen they are given — equally in a
 browser through [tuiwasm](https://github.com/0magnet/tuiwasm) or inside any
@@ -81,6 +81,21 @@ Made of characters, painting glyphs directly:
 | `pipes` | pipes growing and turning, with correct elbows |
 | `bonsai` | a bonsai tree growing branch by branch |
 | `clock` | an analog clock, after aclock |
+
+A game, played on the keyboard:
+
+| package | game |
+|---|---|
+| `tetris` | falling blocks on a 10 by 16 board, one move per turn |
+
+`tetris` plays itself until a key is pressed. A D move, Q E rotate, Space
+lets the piece fall a row and S drops it; the arrows work too, and Escape
+quits (Q is a move here). Each move is followed by a fall of one row, and the
+game advances only by moves, so a game is a pure function of its seed and its
+moves. `tetris.Play` records them, `tetris.MoveRecordText` writes them as a
+move file, and `tetris.ReplayFramesText` replays one as text frames that are
+the same byte for byte every time. That is the reference for a port of the game
+to CX (skycoin-cx-agents#79).
 
 `canvas` holds the surface, the palettes and the frame loop they share.
 
