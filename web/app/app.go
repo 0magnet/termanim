@@ -15,12 +15,14 @@ import (
 	"mvdan.cc/sh/v3/interp"
 
 	"github.com/0magnet/termanim/commands"
+	"github.com/0magnet/termanim/tetris"
 	"github.com/0magnet/websh/shell"
 	"github.com/0magnet/websh/web"
 )
 
 // Register adds the termanim command to the shell.
 func Register() {
+	tetris.Sound = &webSound{}
 	shell.RegisterApplet("termanim", "play a terminal animation (no argument opens a picker)",
 		func(_ context.Context, sh *shell.Shell, hc *interp.HandlerContext, args []string) int {
 			sess := web.SessionFor(sh)
