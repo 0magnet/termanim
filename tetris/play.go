@@ -51,6 +51,7 @@ func Play(screen tcell.Screen, seed int64, record func(seed int64, moves []byte)
 	defer autoplayTicker.Stop()
 
 	quit := func() error {
+		soundMusicStop()
 		if record != nil && !autoplay {
 			record(gameSeed, playedMoves)
 		}
@@ -60,7 +61,17 @@ func Play(screen tcell.Screen, seed int64, record func(seed int64, moves []byte)
 		if game.Over {
 			return
 		}
+		before := game.Score
 		game.Turn(move)
+		switch {
+		case game.Over:
+			soundMusicStop()
+			soundEffectPlay(SoundEffectGameOver)
+		case game.Score.RowsClearedCount != before.RowsClearedCount:
+			soundEffectPlay(SoundEffectRowsClear)
+		case game.Score.BlocksPlacedCount != before.BlocksPlacedCount:
+			soundEffectPlay(SoundEffectLock)
+		}
 		playedMoves = append(playedMoves, move)
 	}
 	humanGameStart := func() {
@@ -71,8 +82,10 @@ func Play(screen tcell.Screen, seed int64, record func(seed int64, moves []byte)
 		game = New(gameSeed)
 		playedMoves = playedMoves[:0]
 		fallTicker.Reset(playFallInterval)
+		soundMusicStart()
 	}
 
+	soundMusicStart()
 	screenDraw(screen, game, autoplay)
 	for {
 		select {
@@ -87,6 +100,10 @@ func Play(screen tcell.Screen, seed int64, record func(seed int64, moves []byte)
 				}
 				if ev.Key() == tcell.KeyEscape || ev.Key() == tcell.KeyCtrlC {
 					return quit()
+				}
+				if strings.EqualFold(ev.Str(), "m") {
+					soundMuteToggle(autoplay || !game.Over)
+					break
 				}
 				switch {
 				case autoplay:
@@ -204,10 +221,10 @@ func screenDraw(screen tcell.Screen, game *Game, autoplay bool) {
 	score := game.Score
 	textDraw(screen, left, top+BoardRowCount+2, tcell.StyleDefault,
 		"rows "+strconv.Itoa(score.RowsClearedCount)+"  blocks "+strconv.Itoa(score.BlocksPlacedCount)+"  turns "+strconv.Itoa(score.TurnsSurvivedCount))
-	help := "A D move  Q E rotate  Space fall  S drop  Esc quit"
+	help := "A D move  Q E rotate  Space fall  S drop  M mute  Esc quit"
 	switch {
 	case autoplay:
-		help = "demo: press any key to play"
+		help = "demo: press any key to play, M to mute"
 	case game.Over:
 		help = "game over: Enter for a new game, Esc to quit"
 	}
