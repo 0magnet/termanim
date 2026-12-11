@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/termanim v0.0.1-0.20261209192248-b58a2cc06936
-	github.com/0magnet/websh v0.0.1-0.20261210210426-6ba74935ca4c
+	github.com/0magnet/termanim v0.0.1-0.20261210211331-8b8b1c034fde
+	github.com/0magnet/websh v0.0.1-0.20261211221204-fb130dd51198
 	github.com/gdamore/tcell/v3 v3.6.0
 	mvdan.cc/sh/v3 v3.15.0
 )
@@ -29,7 +29,7 @@ require (
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
-	github.com/mattn/go-runewidth v0.0.32 // indirect
+	github.com/mattn/go-runewidth v0.0.33 // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
