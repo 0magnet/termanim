@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
-	github.com/0magnet/termanim v0.0.1-0.20261231133210-0aed4c8bd2e3
-	github.com/0magnet/websh v0.0.1-0.20270101135317-a06eea833150
+	github.com/0magnet/termanim v0.0.1-0.20270101140306-311af4108b7e
+	github.com/0magnet/websh v0.0.1-0.20270102123007-6a137b192512
 	github.com/gdamore/tcell/v3 v3.6.0
 	mvdan.cc/sh/v3 v3.15.0
 )
@@ -15,7 +15,7 @@ require (
 	github.com/0magnet/calvin v0.0.1-0.20261209190639-8ddf7a030c9a // indirect
 	github.com/0magnet/img2txt-go v0.0.1-0.20261209190716-9fb33547bf7e // indirect
 	github.com/0magnet/u-root v0.16.1-0.20261223200536-a9545dcd90f3 // indirect
-	github.com/0magnet/winbox-go v0.0.1-0.20270101134959-5acf23f85849 // indirect
+	github.com/0magnet/winbox-go v0.0.1-0.20270102122636-bd8099fff42b // indirect
 	github.com/0magnet/xterm-go v0.0.1-0.20261227102636-f2e36c7e4839 // indirect
 	github.com/benhoyt/goawk v1.34.0 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
